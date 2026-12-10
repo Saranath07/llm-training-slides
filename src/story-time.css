@@ -1,0 +1,63 @@
+.story-card { min-height: 100svh; display: grid; place-items: center; padding: 24px 5vw 56px; text-align: center; }
+.story-card h1 { margin: 0; font-size: clamp(48px, 7vw, 104px); font-weight: 400; }
+.story-card figure { width: min(100%, 1130px, 120svh); margin: 0; }
+.story-still { width: 100%; aspect-ratio: 1672 / 941; background: url('/rajini-story.png') no-repeat; background-size: 200% 200%; }
+.story-card figcaption { margin-top: .55em; font-size: clamp(24px, 3vw, 43px); }
+
+.actor-down { transform-origin: 0 70px; transform: rotate(80deg); }
+.puppet-stage { display: block; width: 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .actor-sway { transform-origin: 0 72px; animation: puppet-sway 1.7s var(--beat) ease-in-out infinite alternate; }
+  .actor-talk { transform-origin: 17px -49px; animation: puppet-talk 1s ease-in-out infinite alternate; }
+  .crew-peek { animation: puppet-peek 2s var(--beat) ease-in-out infinite alternate; }
+  .actor-fall { transform-origin: 0 70px; animation: puppet-drop var(--fall-time) var(--contact) ease-in forwards; }
+  .glasses-lift { animation: puppet-lift var(--lift-time) ease-out forwards; }
+  .glasses-arm { transform-origin: 17px -48px; animation: puppet-reach var(--lift-time) ease-out forwards; }
+  .story-puff { animation: comic-flight var(--travel) var(--launch) linear both; }
+  .story-impact { animation: comic-flash .35s var(--contact) ease-out both; }
+  @keyframes puppet-sway { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+  @keyframes puppet-talk { from { transform: rotate(-27deg); } to { transform: rotate(14deg); } }
+  @keyframes puppet-peek { to { transform: translate(4px,-7px) rotate(9deg); } }
+  @keyframes puppet-drop { from { transform: rotate(0); } to { transform: rotate(80deg); } }
+  @keyframes puppet-lift { to { transform: translate(17px,-23px); } }
+  @keyframes puppet-reach { to { transform: rotate(19deg) scaleY(1.45); } }
+  @keyframes comic-flight { 0% { opacity: 0; } 2% { opacity: 1; } 98% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx),58px); } }
+  @keyframes comic-flash { 0% { opacity: 0; transform: scale(.4); } 12% { opacity: 1; } 100% { opacity: 0; transform: scale(1.35); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .story-puff { display: none; }
+  .actor-fall { transform-origin: 0 70px; transform: rotate(80deg); }
+  .glasses-lift { transform: translate(17px,-23px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rajini-walk { animation: slow-cross 8s linear forwards; }
+  .walking-body { animation: stride-bob 1s ease-in-out 8; }
+  .walking-body .left-leg, .walking-body .right-leg { animation: long-stride 2s ease-in-out 4; }
+  .walking-body .left-leg { transform-origin: -12px 10px; }
+  .walking-body .right-leg { transform-origin: 13px 10px; animation-direction: reverse; }
+  @keyframes slow-cross { to { transform: translate(430px, 8px); } }
+  @keyframes stride-bob { 50% { transform: translateY(-3px); } }
+  @keyframes long-stride { 0%,100% { transform: rotate(0); } 25% { transform: rotate(22deg); } 75% { transform: rotate(-22deg); } }
+}
+@media (prefers-reduced-motion: reduce) { .rajini-walk { transform: translate(430px, 8px); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .story-fire { transform-origin: 425px 302px; animation: story-flare .7s ease-out both; }
+  .stage-flame { animation: flame-sway 1.15s ease-in-out infinite alternate; }
+  @keyframes story-flare { from { transform: scaleY(.04); opacity: 0; } to { transform: scaleY(1); opacity: 1; } }
+  @keyframes flame-sway { from { transform: skewX(-4deg) scaleY(.92); } to { transform: skewX(3deg) scaleY(1.04); } }
+}
+
+.family-idle { animation: family-bob 2s var(--beat) ease-in-out infinite alternate }
+.family-fallen { animation: family-drop .65s .48s ease-in forwards }
+.family-shot { opacity:0; animation: family-bang .8s .44s both }
+.story-card:has(.family-shot) figcaption { animation: family-caption .3s 1.1s both }
+@keyframes family-drop { to { transform:rotate(80deg) } }
+@keyframes family-bob { to { transform:rotate(-2deg) } }
+@keyframes family-bang { 0%,100% { opacity:0 } 10%,80% { opacity:1 } }
+@keyframes family-caption { from { opacity:0 } }
+@media(prefers-reduced-motion:reduce) {
+  .family-idle,.family-fallen,.family-shot,.story-card:has(.family-shot) figcaption { animation:none }
+  .family-fallen { transform:rotate(80deg) }
+}

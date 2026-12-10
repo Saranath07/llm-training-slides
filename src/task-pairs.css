@@ -1,0 +1,29 @@
+.task-pairs { text-align: center; gap: clamp(18px,3vh,32px); }
+.task-cue svg { width: clamp(105px,14vw,190px); }
+.task-cue p, .task-pairs blockquote { font-size: clamp(23px,2.8vw,39px); margin: .5em 0; }
+.task-pairs table { width: min(96%,900px); border-collapse: collapse; text-align: left; font-size: clamp(17px,2vw,28px); }
+.task-pairs th { color: #50675e; font-size: .82em; }
+.task-pairs td, .task-pairs th { padding: .6em .8em; border-bottom: 1px solid #d7dfda; }
+.task-pairs td:first-child { width: 45%; }
+.task-pairs td[lang="ta"] { font-size: .8em; line-height: 1.6; }
+.target-trained { background: #e4f2e9; transition: background .35s; }
+.task-foot { margin: 0; max-width: 850px; font-size: clamp(19px,2vw,28px); line-height: 1.35; text-wrap: balance; }
+.task-dialogue { display:grid; grid-template-columns:1fr 1fr; width:min(92%,1000px); gap:6%; align-items:stretch }
+.task-speaker { display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:22px }
+.task-thought,.task-speech { position:relative; margin:auto 0 0; padding:.72em 1em; font-size:clamp(18px,2.25vw,32px); line-height:1.45 }
+.task-thought { border-radius:48px; background:#f5eee1; color:#493e31 }
+.task-thought::after { content:''; position:absolute; bottom:-9px; left:45%; width:16px; height:13px; border-radius:50%; background:#f5eee1; box-shadow:-8px 10px 0 -3px #f5eee1 }
+.task-speech { border-radius:20px; background:#e1efe8; color:#254c40 }
+.task-speech::after { content:''; position:absolute; bottom:-12px; left:50%; border:8px solid transparent; border-top:12px solid #e1efe8; border-bottom:0 }
+.task-character { width:clamp(86px,13vw,175px); height:auto }
+@media (prefers-reduced-motion:no-preference) {
+  .thinking-arm { transform-origin:70px 109px; animation:chin-tap 2.2s ease-in-out infinite }
+  .robot-talk { animation:robot-nod 1.7s ease-in-out infinite }
+  .robot-mouth { transform-origin:77px 59px; animation:robot-syllable .48s ease-in-out infinite alternate }
+}
+@keyframes chin-tap { 45%,65% { transform:rotate(-9deg) } }
+@keyframes robot-nod { 50% { transform:translateY(3px) } }
+@keyframes robot-syllable { to { transform:scale(.8,.28) } }
+.task-speech span { animation:task-word .18s both }
+@keyframes task-word { from { opacity:0 } to { opacity:1 } }
+@media(prefers-reduced-motion:reduce) { .task-speech span { animation:none } }

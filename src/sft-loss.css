@@ -1,0 +1,51 @@
+.deep-network-slide.sft-slide { text-align:center; align-content:start; padding-top:clamp(24px,6svh,72px); gap:2svh }
+.sft-scene { display:grid; grid-template-columns:33% 40% 23%; gap:2%; align-items:center; width:min(96%,1440px); min-height:52svh }
+.sft-model { transition:opacity .5s }
+.sft-model .attention-blocks { display:block; max-height:55svh }
+.sft-step-0 .sft-model { opacity:0 }
+.sft-pairs { transition:transform .8s ease; transform-origin:center }
+.sft-step-0 .sft-pairs { transform:translateX(101.52%) scale(1.45) }
+.sft-pair { display:grid; grid-template-columns:1fr auto 1.2fr; gap:.6em; align-items:center; margin:.5em auto; font-size:clamp(15px,1.3vw,20px) }
+.sft-pair span { background:#f5eee1; padding:.45em .7em; border-radius:12px }
+.sft-pair span:last-child { background:#e1efe8 }
+.sft-output { text-align:left; font-size:clamp(16px,2.2vw,34px); color:#254c40 }
+.sft-note { margin-top:1.2svh; width:96%; font-size:clamp(18px,2.1vw,32px) }
+.sft-note .katex { font-size:1.22em }
+.sft-note p { margin:.4em auto; max-width:850px; text-wrap:balance }
+.sft-step-3 .sft-model svg > g > :not(.output-projection), .sft-step-3 .sft-model svg > path { opacity:.4 }
+.sft-step-3 .output-projection rect { fill:#a6e2b9; stroke:#216e46; stroke-width:3 }
+@media(prefers-reduced-motion:reduce) { .sft-pairs,.sft-model { transition:none } }
+
+@media(max-width:700px) {
+  .sft-scene { grid-template-columns:43% 29% 24%; gap:2%; min-height:0 }
+  .sft-step-0 .sft-pairs { transform:translateX(66.3%) scale(1.4) }
+  .sft-note .katex { font-size:clamp(15px,4vw,23px) }
+}
+
+.sft-step-3 .sft-note {
+  display: grid;
+  row-gap: clamp(16px, 2.8svh, 32px);
+}
+.sft-step-3 .sft-note p { margin-block: 0; }
+
+@media (prefers-reduced-motion:no-preference) {
+  .sft-output, .sft-note > * { animation:sft-reveal .45s ease-out both }
+  .sft-model svg > g > *, .sft-model svg > path { transition:opacity .45s }
+  .sft-model .output-projection rect { transition:fill .45s, stroke .45s }
+}
+@keyframes sft-reveal { from { opacity:0; transform:translateY(5px) } }
+
+.sft-equations {
+  display:grid;
+  grid-template-columns:58% 42%;
+  align-items:center;
+}
+.sft-loss-formula { transform:translateX(36.207%); }
+.sft-step-3 .sft-loss-formula { transform:translateX(0); }
+@media (prefers-reduced-motion:no-preference) {
+  .sft-loss-formula { transition:transform .65s ease-in-out; }
+  .sft-update-formula { animation:sft-reveal .35s .65s both; }
+}
+@media (max-width:700px) {
+  .sft-equations .katex { font-size:clamp(10px,2.9vw,20px); }
+}

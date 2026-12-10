@@ -1,0 +1,191 @@
+.question-slide {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: clamp(20px, 4vh, 38px);
+  min-height: 100svh;
+  padding: clamp(24px, 5vh, 48px) 6vw 70px;
+}
+
+.classroom {
+  --class-period: 5s;
+  position: relative;
+  display: grid;
+  grid-template-areas: "teacher board" "teacher students";
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3.2fr);
+  align-items: end;
+  width: min(100%, 910px);
+}
+
+.classroom-teacher {
+  grid-area: teacher;
+  z-index: 1;
+  display: block;
+  width: 120%;
+  max-width: 246px;
+  margin-bottom: 12%;
+  overflow: visible;
+}
+
+.teacher-line,
+.teacher-pointer {
+  fill: none;
+  stroke: #343144;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+.teacher-line.teacher-legs { stroke-width: 7; }
+.teacher-line.teacher-resting-arm,
+.teacher-line.teacher-sleeve { stroke: #5a648f; stroke-width: 8; }
+.teacher-jacket { fill: #5a648f; }
+.teacher-collar { fill: #faf4e8; }
+.teacher-face,
+.teacher-hand { fill: #edbe96; stroke: #634230; stroke-width: 1.6; }
+.teacher-hair { fill: #514038; }
+
+.teacher-point {
+  transform-origin: 94px 89px;
+  animation: teacher-point var(--class-period) ease-in-out infinite;
+}
+
+@keyframes teacher-point {
+  0%, 14%, 100% { transform: rotate(-12deg); }
+  33%, 63% { transform: rotate(7deg); }
+}
+
+.blackboard {
+  grid-area: board;
+  min-width: 0;
+  padding: clamp(16px, 2.7vw, 35px) clamp(15px, 3.2vw, 44px);
+  border: 5px solid #a6815d;
+  border-radius: 9px;
+  background: #203b34;
+  color: #fff9eb;
+  text-align: left;
+}
+
+.board-prompt {
+  margin: 0 0 .55em;
+  font-size: clamp(19px, 2.5vw, 35px);
+  line-height: 1.2;
+}
+
+.board-answers {
+  display: grid;
+  gap: .38em;
+  margin: 0;
+  padding: 0;
+  color: #f4f4e7;
+  font-size: clamp(15px, 1.9vw, 26px);
+  line-height: 1.35;
+  list-style: none;
+}
+
+.board-answers li {
+  display: grid;
+  grid-template-columns: 1em minmax(0, 1fr);
+  gap: .35em;
+  align-items: baseline;
+}
+
+.chalk-check {
+  width: .44em;
+  height: .71em;
+  margin: 0 auto;
+  transform: translateY(-.08em) rotate(42deg);
+  border: solid #adf1c9;
+  border-width: 0 .085em .085em 0;
+  animation: chalk-check var(--class-period) ease-out infinite;
+}
+
+.board-answers li:nth-child(2) .chalk-check { animation-delay: 700ms; }
+
+.board-answers .board-more {
+  display: block;
+  margin-left: 1.35em;
+  color: #c2decf;
+  line-height: 1;
+}
+
+@keyframes chalk-check {
+  0%, 100% { opacity: .62; }
+  21%, 79% { opacity: 1; }
+}
+
+.neuron-students {
+  grid-area: students;
+  display: flex;
+  justify-content: center;
+  gap: clamp(9px, 2.5vw, 34px);
+  margin: 8px 0 0;
+}
+
+.neuron-student { width: min(25%, 106px); }
+.neuron-mint { --neuron-fill: #adedd4; --neuron-ink: #246752; }
+.neuron-blue { --neuron-fill: #b8d8fa; --neuron-ink: #375d92; }
+.neuron-lilac { --neuron-fill: #ddc7fc; --neuron-ink: #5e4285; }
+
+.neuron-body { fill: var(--neuron-fill); stroke: var(--neuron-ink); stroke-width: 2; }
+.neuron-eye { fill: #fff; stroke: var(--neuron-ink); stroke-width: 1.15; }
+
+.neuron-branches,
+.neuron-expression,
+.neuron-desk {
+  fill: none;
+  stroke: var(--neuron-ink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.5;
+}
+
+.neuron-desk { stroke: #a6815d; stroke-width: 3; }
+
+.neuron-gesture {
+  animation: neuron-bob var(--class-period) var(--student-delay) ease-in-out infinite;
+}
+
+@keyframes neuron-bob {
+  0%, 40%, 71%, 100% { transform: translateY(0); }
+  53% { transform: translateY(-5px); }
+}
+
+.question-slide h2 {
+  max-width: 1080px;
+  margin: 0;
+  color: #171717;
+  font-size: clamp(24px, 3.3vw, 47px);
+  font-weight: 400;
+  line-height: 1.28;
+  text-align: center;
+  text-wrap: balance;
+  transition: opacity 420ms ease-out, transform 420ms ease-out;
+}
+
+.question-slide h2[aria-hidden="true"] {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+@media (max-width: 650px) {
+  .question-slide { padding-inline: 18px; }
+  .classroom {
+    grid-template-areas: "board board" "teacher students";
+    grid-template-columns: .85fr 2fr;
+  }
+
+  .classroom-teacher {
+    width: 100%;
+    max-width: 110px;
+    margin: 0;
+  }
+
+  .neuron-students { margin: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .question-slide h2 { transition: none; }
+  .question-slide :is(.teacher-point, .chalk-check, .neuron-gesture, h2) {
+    animation: none;
+  }
+}

@@ -1,0 +1,20 @@
+.pt-slide { text-align: center; grid-template-rows: auto auto minmax(115px,auto); }
+.pretrain-diagram { width: min(100%,1150px); overflow: visible; }
+.pretrain-diagram text { fill: #323c42; text-anchor: middle; font-size: 20px; }
+.pretrain-diagram text[text-anchor="end"] { text-anchor: end; }
+.pretrain-diagram .pt-label { font-size: 22px; }
+.pretrain-diagram .pt-small { font-size: 17px; }
+.pretrain-diagram .pt-note { font-size: 14px; }
+.pt-wire { stroke: #596776; stroke-width: 2; fill: none; }
+.pt-caption { max-width: 920px; }
+.pt-caption p { margin: .55em 0 0; text-wrap: balance; line-height: 1.35; font-size: clamp(18px,2.1vw,29px); }
+.pt-equation { font-size: clamp(20px,2.7vw,38px); color: #384c50; }
+.pt-equation span { color: #a35569; }
+@media (prefers-reduced-motion: no-preference) {
+  .pt-reveal { transition: opacity .4s; }
+  .pt-gaze { animation: scan-words 2s ease-in-out infinite alternate; }
+  .pt-back path { stroke-dasharray: 440; animation: pt-return 1s ease-out both; }
+  @keyframes pt-return { from { stroke-dashoffset: 440; } to { stroke-dashoffset: 0; } }
+  .pt-adjust { animation: pt-weight .9s ease-out; }
+  @keyframes pt-weight { 45% { stroke: #aa526a; stroke-width: 5; } }
+}

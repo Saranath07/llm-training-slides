@@ -1,0 +1,48 @@
+.deep-network-slide {
+  min-height: 100svh;
+  padding: 42px 5vw 70px;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: clamp(22px, 4vh, 48px);
+}
+.depth-setup { margin: 0; text-align: center; font-size: clamp(19px, 2.3vw, 32px); }
+.depth-comparison { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); width: min(100%, 1050px); }
+.depth-comparison figure { margin: 0; text-align: center; }
+.depth-comparison svg { display: block; width: 100%; }
+.depth-comparison figcaption { font-size: clamp(17px, 2vw, 28px); color: #414d59; }
+@media (max-width: 600px) { .depth-break { display: none; } }
+.deep-network-slide h2 {
+  margin: 0;
+  font-size: clamp(26px, 3.7vw, 54px);
+  font-weight: 400;
+  line-height: 1.22;
+  text-align: center;
+  transition: opacity .35s ease-out, transform .35s ease-out;
+}
+.deep-network-slide h2[aria-hidden="true"] { opacity: 0; transform: translateY(8px); }
+@media (prefers-reduced-motion: reduce) { .deep-network-slide h2 { transition: none; } }
+
+.training-story p { max-width: 840px; margin: 0; font-size: clamp(20px, 2.35vw, 34px); line-height: 1.35; text-align: center; }
+.training-example, .pretraining-chain { display: flex; align-items: center; justify-content: center; gap: clamp(8px, 1.4vw, 20px); font-size: clamp(17px, 2vw, 28px); }
+.training-example { width: min(100%, 940px); }
+.training-example figure { width: 65%; margin: 0; text-align: center; }
+.training-example svg { display: block; width: 100%; }
+.training-example .example-digit, .example-digit { width: clamp(35px, 5vw, 64px); flex-shrink: 0; }
+.gradient-trace { stroke: #377d74; stroke-width: 3; }
+@media (prefers-reduced-motion: no-preference) {
+  .gradient-trace { stroke-dasharray: 1; animation: trace-back .28s ease-out both; }
+  @keyframes trace-back { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+}
+.gradient-bars { list-style: none; padding: 0; margin: 0; width: min(100%, 610px); display: grid; gap: 8px; }
+.gradient-bars li { display: grid; grid-template-columns: 3em 1fr 4em; align-items: center; gap: 12px; font-size: clamp(16px, 1.8vw, 23px); }
+.gradient-bars i { height: .65em; background: #589c8f; border-radius: 3px; }
+.gradient-bars b { font-weight: normal; text-align: right; }
+.pretraining-chain { text-align: center; }
+.pretraining-chain span { border-bottom: 3px solid #9bcdbd; padding-bottom: .15em; }
+
+.gradient-equation { text-align: center; max-width: 100%; min-width: 0; }
+.gradient-equation math { font-size: clamp(17px, 3.2vw, 46px); }
+.gradient-equation small { display: block; margin-top: 12px; font-size: clamp(14px, 1.4vw, 19px); color: #414d59; }
+.training-story:has(.gradient-equation) { gap: clamp(12px, 2.2vh, 26px); padding-block: 18px 48px; }
+.training-story:has(.gradient-equation) .training-example figure { max-width: min(600px, 65vh); }

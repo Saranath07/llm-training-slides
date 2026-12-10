@@ -1,0 +1,122 @@
+.tea-slide {
+  min-height: 100svh;
+  padding: clamp(20px, 5vw, 72px);
+  display: grid;
+  place-items: center;
+  color: #2d2925;
+}
+.tea-window { width: min(100%, 1080px); border: 1.5px solid #b9afa4; border-radius: 20px; overflow: hidden; }
+.tea-brand { padding: 9px 4%; border-bottom: 1px solid #d8cec0; background: #fbf7ef; }
+.tea-brand h1 { display: inline-flex; align-items: center; gap: .06em; font-size: clamp(27px, 3.1vw, 44px); font-weight: 400; margin: 0; }
+.teacup { width: 66px; color: #584437; --ceramic: #ffda97; }
+.tea-brand .teacup { width: 1.4em; }
+.tea-steam { animation: tea-drift 2.6s ease-in-out infinite alternate; }
+@keyframes tea-drift { to { transform: translate(2px,-3px); opacity: .25; } }
+.tea-thread { padding: clamp(16px, 3vw, 44px); }
+.tea-prompt { width: fit-content; max-width: 82%; margin-left: auto; border-radius: 16px 16px 3px 16px; background: #f3efe8; padding: 13px 21px; }
+.tea-slide p { margin: .15em 0 0; line-height: 1.35; font-size: clamp(19px, 2.15vw, 31px); }
+.tea-prompt strong { color: #675747; font-size: clamp(15px, 1.5vw, 20px); }
+.tea-replies { margin-top: 25px; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(10px, 2vw, 26px); }
+.tea-reply { padding: clamp(12px, 2vw, 27px); border: 1px solid #b3a8cd; border-radius: 4px 18px 18px; background: #faf7ff; }
+.reply-1 { background: #f3faf7; border-color: #a4c4b5; }
+.tea-reply header { display: flex; gap: 10px; align-items: center; font-size: clamp(22px, 2vw, 30px); }
+.tea-reply .teacup { width: 53px; --ceramic: #d8c4f6; }
+.reply-1 .teacup { --ceramic: #acdfc9; }
+.tea-slide [data-visible="false"] { visibility: hidden; }
+.tea-slide [data-visible="true"] { animation: tea-arrive 320ms ease-out both; }
+.tea-reply[data-visible="true"] .tea-word { animation: tea-type 160ms var(--word-delay) ease-out both; }
+@keyframes tea-arrive { from { opacity: 0; transform: translateY(9px); } }
+@keyframes tea-type { from { opacity: 0; } }
+@media (max-width: 600px) {
+  .tea-slide { padding: 14px 12px 58px; }
+  .tea-reply { padding: 9px; }
+  .tea-prompt { max-width: 94%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tea-slide *, .tea-slide [data-visible="true"], .tea-reply[data-visible="true"] .tea-word { animation: none; }
+}
+
+.cache-cartoon { width: min(40%, 135px); margin-left: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  .tea-reply[data-visible="true"] .cache-question { animation: cache-wonder 2s ease-in-out infinite; }
+  .tea-reply[data-visible="true"] .cache-byte { animation: cache-toss 2s ease-in-out infinite; }
+}
+@keyframes cache-wonder {
+  50% { transform: translateY(-4px); }
+}
+@keyframes cache-toss {
+  0%, 20%, 100% { transform: translate(13px, 8px); opacity: 0; }
+  28% { transform: translate(12px, 6px); opacity: 1; }
+  52% { transform: translate(-15px, -8px); opacity: 1; }
+  78%, 90% { transform: translate(-53px, 26px); opacity: 0; }
+}
+
+.generation-prompt p { display: grid; }
+.generation-prompt p > span { grid-area: 1 / 1; }
+.prompt-spacer { visibility: hidden; }
+.tea-generation { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: clamp(16px,3vw,42px); margin-top: 24px; }
+.generated-reply .teacup { width: 54px; }
+.generated-reply p { min-height: 4.1em; }
+.generation-cursor { display: inline-block; height: .9em; border-left: 2px solid #49796e; margin-left: 2px; }
+.token-distribution { margin: 0; background: #f4f7f5; border-radius: 12px; padding: 16px; }
+.token-distribution figcaption { font-size: clamp(17px,1.8vw,26px); }
+.token-distribution ul { list-style: none; padding: 0; margin: 14px 0; }
+.token-distribution li { display: grid; grid-template-columns: 5.5em 1fr 3em; gap: 6px; align-items: center; font-size: clamp(15px,1.5vw,20px); }
+.token-distribution li > span:last-child { text-align: right; }
+.prob-track { background: #e0e7e3; border-radius: 3px; overflow: hidden; }
+.prob-track i { display:block; height:.55em; background:#99aaa3; transition: width .22s; }
+.token-distribution li:first-child .prob-track i { background:#37786b; }
+.token-distribution small { color:#4b6058; }
+@media (max-width: 640px) { .tea-generation { grid-template-columns: 1fr; } .generated-reply p { min-height: 2.7em; } }
+@media (prefers-reduced-motion: no-preference) { .generated-word { animation: tea-type .18s ease-out both; } }
+
+.tea-comparison-caption { margin: .9em 0 0; text-align: center; font-size: clamp(21px, 2.2vw, 31px); font-weight: 400; text-wrap: balance; }
+.tea-slide[data-goal="true"] .reply-1 { background: #e6f5eb; outline: 3px solid #387857; outline-offset: -2px; }
+
+.tea-vote button { font:inherit; padding:.35em .85em; border:1px solid #abaaa2; border-radius:8px; color:inherit; background:white; cursor:pointer }
+.tea-vote .tea-reply button { margin-top:1em }
+.tea-vote output { margin-left:.7em; font-variant-numeric:tabular-nums }
+.tea-vote footer { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:1em; margin-top:1em }
+.tea-vote button:disabled { opacity:.45; cursor:default }
+.tea-vote .tea-total { display:grid; grid-template-columns:1fr auto auto; gap:1em; padding:.7em 0; border-bottom:1px solid #ddd }
+.tea-vote button.tea-heart { display:inline-flex; align-items:center; gap:.45em; min-height:44px; padding:.25em .45em; background:transparent; border:0; font-size:1.2em }
+.tea-heart svg { width:1.45em; height:1.45em; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linejoin:round }
+.tea-heart svg[data-liked="true"] { color:#cd3353; fill:currentColor }
+.tea-heart output { margin:0 }
+@media (prefers-reduced-motion:no-preference) {
+  .tea-heart svg[data-liked="true"] { animation:tea-heart-pop .26s ease-out }
+  @keyframes tea-heart-pop { 50% { transform:scale(1.22) } }
+}
+
+.tea-triangles { display:block; width:min(100%,260px); height:auto; margin:.5em auto 0 }
+@media(prefers-reduced-motion:no-preference) {
+  .tea-triangle-copy { animation:triangle-join .8s ease-out both }
+  @keyframes triangle-join { from { opacity:0; transform:translate(-8px,-12px) } }
+}
+
+@media (min-width:701px) {
+  .tea-slide.tea-vote { padding:clamp(10px,2svh,22px) 5vw; }
+  .tea-vote .tea-window { width:min(100%,1220px); }
+  .tea-vote .tea-brand { padding-block:4px; }
+  .tea-vote .tea-thread { padding:clamp(12px,2.2svh,24px) 3%; }
+  .tea-vote .tea-prompt { padding:8px 16px; }
+  .tea-vote p, .tea-vote .tea-comparison-caption { font-size:clamp(17px,min(2vw,3.15svh),29px); }
+  .tea-vote .tea-comparison-caption { margin-top:.6em; }
+  .tea-vote .tea-replies { margin-top:1.5svh; }
+  .tea-vote .tea-reply { padding:clamp(10px,1.8svh,20px); }
+  .tea-vote .tea-reply button { margin-top:.35em; }
+  .tea-vote .tea-triangles { max-height:13svh; }
+  .tea-vote footer { margin-top:.45em; }
+}
+
+.preference-slide { text-align:center; gap:clamp(12px,2.5vh,28px) }
+.preference-slide p { margin:0; font-size:clamp(18px,1.8vw,27px) }
+.preference-example { width:min(100%,1080px); display:grid; grid-template-columns:1fr 1fr; gap:14px; text-align:left }
+.preference-example > div { padding:.85em 1em; background:#e6f2eb; border-radius:14px; font-size:clamp(17px,1.8vw,26px); line-height:1.35 }
+.preference-example > div:first-child { grid-column:1/-1; background:#f3efe8 }
+.preference-example > div:last-child { background:#f1edf7 }
+.preference-example h3 { font-size:.9em; margin:0 0 .4em }
+.preference-slide table { border-collapse:collapse; font-size:clamp(16px,2vw,29px) }
+.preference-slide th,.preference-slide td { padding:.42em .8em; border-bottom:1px solid #d4dcd6 }
+.preference-question { font-size:clamp(23px,2.7vw,38px); font-weight:400; margin:.35em 0 0; text-wrap:balance }
+@media(prefers-reduced-motion:no-preference) { .preference-question { animation:tea-arrive .35s both } }
