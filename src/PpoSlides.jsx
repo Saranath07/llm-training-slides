@@ -2,6 +2,7 @@ import React from 'react';
 import katex from 'katex';
 import './ppo.css';
 import ProjectedAscent from './ProjectedAscent.jsx';
+import './cricket-batting.css';
 
 function MathStep({ tex }) {
   return <span dangerouslySetInnerHTML={{ __html: katex.renderToString(tex) }} />;
@@ -88,7 +89,7 @@ const objectiveBuilds = [
 
 function UpdateObjective({stage}) {
   const [title, equation, explanation] = objectiveBuilds[stage];
-  return <section className="deep-network-slide projection-slide update-objective">
+  return <section className={`deep-network-slide projection-slide update-objective${stage === 0 ? ' centered-objective' : ''}`}>
     {title && <h2>From reward to a weight update</h2>}
     <div className="update-build" key={stage}>
       {title && <h3>{title}</h3>}
@@ -100,8 +101,8 @@ function UpdateObjective({stage}) {
 
 export default function PpoSlides({stage}) {
   if (stage === 0) return <UpdateObjective stage={0}/>;
-  if (stage <= 6) return <ProjectedAscent stage={stage-1}/>;
-  const objectiveStage = stage-6;
+  if (stage <= 7) return <ProjectedAscent stage={stage-2}/>;
+  const objectiveStage = stage-7;
   if (objectiveStage < objectiveBuilds.length) return <UpdateObjective stage={objectiveStage}/>;
   return <Algorithm stage={objectiveStage-objectiveBuilds.length}/>;
 }
@@ -159,8 +160,10 @@ function SamplingDiagram() {
 
 const reuseWeights = [-2.8, -1.55, -.85, -.4];
 
-function terrainLoss(u, v, fresh) {
-  return (fresh ? 1 + (u - reuseWeights[1]) ** 2 : u * u) + v * v;
+function terrainReward(u, v, fresh) {
+  const peak = fresh ? 8 : 9;
+  const center = fresh ? reuseWeights[1] : 0;
+  return peak - (u - center) ** 2 - v * v;
 }
 
 // View the landscape from the open side of a vertical cut through the update path.
@@ -169,19 +172,18 @@ function projectTerrain(u, v, height) {
 }
 
 function terrainPoint(u, v, fresh) {
-  return projectTerrain(u, v, terrainLoss(u, v, fresh));
+  return projectTerrain(u, v, terrainReward(u, v, fresh));
 }
 
 const TerrainMesh = React.memo(function TerrainMesh({fresh}) {
   const left = -2.94, right = .36, back = -1.12;
   const center = fresh ? reuseWeights[1] : 0;
-  const base = fresh ? 1 : 0;
   const hue = fresh ? 211 : 159;
   const id = fresh ? 'fresh-landscape' : 'saved-landscape';
   const sample = (from,to,count,point) => Array.from({length:count+1}, (_,i) =>
     point(from+(to-from)*i/count).join(',')).join(' ');
   const front = sample(left,right,96,u=>terrainPoint(u,0,fresh));
-  const floor = (u,v) => projectTerrain(u,v,-.58);
+  const floor = (u,v) => projectTerrain(u,v,-1.3);
   const strips = [];
   // Each strip follows the curved surface. Its lightness follows the surface normal.
   for (let i=0; i<120; i++) {
@@ -189,7 +191,7 @@ const TerrainMesh = React.memo(function TerrainMesh({fresh}) {
     const next = u+(right-left)/120;
     const points = sample(back,0,20,v=>terrainPoint(u,v,fresh))+' '+
       sample(0,back,20,v=>terrainPoint(next,v,fresh));
-    const slope = 2*(u-center);
+    const slope = -2*(u-center);
     const light = 69 - 13*slope/Math.hypot(1,slope);
     strips.push(<polygon key={i} points={points} fill={`hsl(${hue} 29% ${light}%)`}
       stroke={`hsl(${hue} 29% ${light}%)`} strokeWidth=".65"/>);
@@ -222,7 +224,7 @@ const TerrainMesh = React.memo(function TerrainMesh({fresh}) {
   </g>;
 });
 
-function LossSurface({repeat}) {
+function RewardSurface({repeat}) {
   const [progress, setProgress] = React.useState(repeat ? 1 : 0);
   const current = React.useRef(progress);
   React.useEffect(() => {
@@ -242,15 +244,15 @@ function LossSurface({repeat}) {
   }, [repeat]);
   const step = Math.min(2, Math.floor(progress));
   const weight = reuseWeights[step] + (reuseWeights[step+1]-reuseWeights[step])*(progress-step);
-  return <figure className="paired-loss-demo">
-    <div className="loss-panels">{[false,true].map(fresh => {
-      const label = fresh ? 'Average loss on fresh replies' : 'Loss on the saved reply y';
+  return <figure className="paired-reward-demo">
+    <div className="reward-panels">{[false,true].map(fresh => {
+      const label = fresh ? 'Expected reward on fresh replies' : 'Objective on the saved batch';
       const [cx,cy] = terrainPoint(weight,0,fresh);
       const trail = Array.from({length:65}, (_,i) =>
         terrainPoint(reuseWeights[0]+(weight-reuseWeights[0])*i/64,0,fresh).join(',')).join(' ');
       return <div key={label}>
         <h3>{label}</h3>
-        <svg viewBox="12 -9 423 281" role="img" aria-label={label + ' at the same sequence of model weights'}>
+        <svg viewBox="12 18 423 266" role="img" aria-label={label + ' at the same sequence of model weights'}>
           <TerrainMesh fresh={fresh}/>
           <polyline points={trail} fill="none" stroke="white" strokeWidth="5.4"/>
           <polyline points={trail} fill="none" stroke="#963f1d" strokeWidth="3.4"/>
@@ -260,10 +262,10 @@ function LossSurface({repeat}) {
           })}
           <circle cx={cx} cy={cy} r="5.8" fill="#a4512c" stroke="white" strokeWidth="1.8"/>
         </svg>
-        <output>Loss {terrainLoss(weight,0,fresh).toFixed(2)}</output>
+        <output>{fresh ? 'Expected reward' : 'Batch objective'} {terrainReward(weight,0,fresh).toFixed(2)}</output>
       </div>;
     })}</div>
-    <figcaption>Update {Math.ceil(progress)} · Same model weights on both surfaces · Illustrative losses</figcaption>
+    <figcaption>Update {Math.ceil(progress)} · Same model weights on both surfaces · Illustrative objectives</figcaption>
   </figure>;
 }
 
@@ -298,12 +300,15 @@ const reuseBuilds = [
     String.raw`B_k=\{(x_i,y_i,R_i)\}_i,\qquad \theta_k\to\theta^{(1)}\to\theta^{(2)}\to\cdots`,
     'Keep the sampled tokens and their rewards. On each update, the model can score the saved token positions in parallel.'],
   ['What happens when we reuse the same batch?', null,
-    'The first update takes both losses downhill.'],
+    'In this example, the first update goes uphill on both surfaces.'],
   ['What happens when we reuse the same batch?', null,
-    'Only the saved reply guides these updates. Its loss keeps falling even as average loss on fresh replies rises.'],
+    'Further updates keep improving the saved-batch objective while expected reward on fresh replies falls.'],
   ['What did we want to optimize?',
-    String.raw`\max_{\theta\in C} J(\theta),\qquad
-    J(\theta)=\mathbb E_x\!\left[\mathbb E_{y\sim p_\theta(\cdot\mid x)}[r(x,y)]\right]`,
+    String.raw`\begin{gathered}
+    \max_{\theta\in C} J(\theta),\qquad
+    J(\theta)=\mathbb E_x\!\left[\mathbb E_{y\sim p_\theta(\cdot\mid x)}[r(x,y)]\right]\\[.65em]
+    C=\left\{u:\underbrace{D(u)}_{\text{KL drift from SFT}}\le\delta\right\}
+    \end{gathered}`,
     'The candidate model has weights θ. Our saved replies came from θₖ. How can we use them to estimate the candidate’s average reward?'],
   ['How much should each saved reply count?',
     String.raw`\begin{aligned}
@@ -323,61 +328,78 @@ const reuseBuilds = [
     'All ratios start at 1. For a fixed candidate writer, the weighted average estimates its expected reward.'],
 ];
 
-const batchTitles = [
-  'What did the old writer earn?',
-  'The writer changed. Did the saved replies?',
-  'How much should each saved reply count?',
-];
+const cricketAsset = `${import.meta.env.BASE_URL}kohli-cover-drive`;
 
-function SavedReplyBatch({stage}) {
-  const updated = stage > 0;
-  const weighted = stage === 2;
-  const equations = [
-    String.raw`\text{Saved average}=\frac{2(5)+8(0)}{10}=1`,
-    String.raw`\text{New expected reward}=0.4(5)+0.6(0)=2`,
-    String.raw`\text{Weighted average}=\frac{2(2)(5)+8(0.75)(0)}{10}=2`,
-  ];
-  return <section className="deep-network-slide projection-slide reply-batch-slide">
-    <h2>{batchTitles[stage]}</h2>
-    <div className="reply-batch-demo">
-      <div className="batch-label">{updated ? 'Updated writer' : 'Old writer'} · chance of each reply for one prompt</div>
-      <div className="batch-chances">
-        <span style={{width: updated ? '40%' : '20%'}}>Helpful {updated ? 40 : 20}%</span>
-        <span>Unhelpful {updated ? 60 : 80}%</span>
+function CricketBatch({ stage }) {
+  const showLikelihoods = stage >= 2;
+  const showWeights = stage === 3;
+
+  return <section className="deep-network-slide projection-slide cricket-slide">
+    <h2 key={showWeights ? 'weights' : 'kohli'}>{showWeights ? 'Importance sampling' : 'Virat Kohli'}</h2>
+    <div className="cricket-layout">
+      <figure className="cricket-pose">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcSet={`${cricketAsset}.webp`} />
+          <img src={`${cricketAsset}.gif`} width="520" height="520"
+            alt="Cartoon of Virat Kohli with an oversized head and an exaggerated batting reaction" />
+        </picture>
+        {stage === 0 && <figcaption className="cricket-reaction">Behanch*d!</figcaption>}
+      </figure>
+
+      <div className="cricket-explanation">
+        {stage >= 1 && <div className="cricket-reveal">
+          <div className="cricket-stance">
+            <h3>Old stance <MathStep tex={String.raw`\theta_k`} /></h3>
+            <small>Illustrative probabilities</small>
+          </div>
+          <div className="cricket-probabilities">
+            <span><strong>20%</strong> boundaries (+4)</span>
+            <span><strong>80%</strong> dot balls (0)</span>
+          </div>
+          <div className="cricket-probability-bar" aria-hidden="true" />
+        </div>}
+
+        {showLikelihoods && <div className="cricket-reveal">
+          <h3>Likelihoods for the 10 saved balls</h3>
+          <table className="cricket-likelihoods">
+            <thead>
+              <tr>
+                <th scope="col">Outcome</th>
+                <th scope="col">Old <MathStep tex={String.raw`\theta_k`} /></th>
+                <th scope="col">Updated <MathStep tex={String.raw`\theta`} /></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">2 boundaries</th><td>20%</td><td>40%</td></tr>
+              <tr><th scope="row">8 dot balls</th><td>80%</td><td>60%</td></tr>
+            </tbody>
+          </table>
+        </div>}
+
+        {showWeights && <div className="cricket-reveal">
+          <h3>Reweight by updated ÷ old likelihood</h3>
+          <div className="cricket-ratios">
+            <span><MathStep tex={String.raw`40\%\div20\%=2`} /> per boundary</span>
+            <span><MathStep tex={String.raw`60\%\div80\%=0.75`} /> per dot ball</span>
+          </div>
+          <p className="cricket-average">
+            <MathStep tex={String.raw`\frac{2(2)(4)+8(0.75)(0)}{10}=1.6`} /> runs per ball
+          </p>
+        </div>}
       </div>
-      <div className="batch-label">{weighted ? 'Same ten replies · width shows each importance weight' : 'Ten replies saved from the old writer · number shows the reward'}</div>
-      <div className="batch-tiles">
-        {Array.from({length:10}, (_,i) => {
-          const helpful = i === 1 || i === 6;
-          const weight = weighted ? (helpful ? 2 : 0.75) : 1;
-          return <div key={i} className={'batch-tile' + (helpful ? ' helpful' : '')}
-            style={{flexGrow:weight, '--delay':i*75+'ms'}}
-            aria-label={`Reply ${i+1}, ${helpful ? 'helpful, reward 5' : 'unhelpful, reward 0'}, weight ${weight}`}>
-            <b>{helpful ? '+5' : '0'}</b>
-            {weighted && <small>×{weight}</small>}
-          </div>;
-        })}
-      </div>
-      <p key={stage}>{[
-        'Two helpful replies earn five points each. Spread those ten points over all ten replies.',
-        'A fresh reply now has twice the chance of being helpful. The ten saved scores still average 1.',
-        'Each helpful reply counts twice (40% ÷ 20%). Each unhelpful reply counts three quarters (60% ÷ 80%).',
-      ][stage]}</p>
-      <div className="projection-objective" key={'reward-'+stage}><MathStep tex={equations[stage]}/></div>
-      {weighted && <p className="batch-note">Here the saved counts match the old probabilities exactly. With a random batch, importance sampling gives an estimate.</p>}
     </div>
   </section>;
 }
 
 export function BatchReuse({stage}) {
-  if (stage >= 5 && stage <= 7) return <SavedReplyBatch stage={stage-5}/>;
-  const [title, equation, explanation] = reuseBuilds[stage > 7 ? stage-3 : stage];
-  const lossBuild = stage === 2 || stage === 3;
-  return <section className="deep-network-slide projection-slide update-objective">
+  if (stage >= 5 && stage <= 8) return <CricketBatch stage={stage - 5} />;
+  const [title, equation, explanation] = reuseBuilds[stage > 8 ? stage - 4 : stage];
+  const rewardBuild = stage === 2 || stage === 3;
+  return <section className={`deep-network-slide projection-slide update-objective${stage === 4 ? ' batch-target' : ''}`}>
     <h2>{title}</h2>
-    <div className="update-build" key={lossBuild ? 'loss' : stage}>
+    <div className="update-build" key={rewardBuild ? 'reward' : stage}>
       {stage === 1 && <SavedBatchUpdates/>}
-      {lossBuild && <LossSurface repeat={stage === 3}/>}
+      {rewardBuild && <RewardSurface repeat={stage === 3}/>}
       {equation && <div className="projection-objective"><MathStep tex={equation}/></div>}
       {stage === 0 ? <SamplingDiagram/> : <p>{explanation}</p>}
     </div>
@@ -399,9 +421,28 @@ const reuseSteps = [
     String.raw`\theta_k\gets\theta,\qquad y_i\sim p_{\theta_k}(\cdot\mid x_i)`],
 ];
 
-function ReplyTrace({stage}) {
-  const probability = stage < 3 ? .2 : stage === 3 ? .28 : .36;
+function ReplyTrace({stage, bridge}) {
+  const [trial, setTrial] = React.useState(.36);
+
+  React.useEffect(() => {
+    if (bridge !== 2) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setTrial(.72);
+      return;
+    }
+    setTrial(.36);
+    const first = window.setTimeout(() => setTrial(.432), 200);
+    const second = window.setTimeout(() => setTrial(.72), 1450);
+    return () => {
+      window.clearTimeout(first);
+      window.clearTimeout(second);
+    };
+  }, [bridge]);
+
+  const probability = bridge === 3 ? .72 : bridge === 2 ? trial : stage < 3 ? .2 : stage === 3 ? .28 : .36;
   const sampling = stage === 5 ? probability : .2;
+  const sampledProbability = bridge ? .36 : sampling;
+  const format = value => Number(value.toFixed(3));
   const captions = [
     'Track one reply in the saved batch. Its reward is +5.',
     'At the sampling weights, the two bars coincide in length. The ratio is 1.',
@@ -410,22 +451,52 @@ function ReplyTrace({stage}) {
     'A second step uses the same reply and the same denominator.',
     'The updated model now generates the next batch. Its probabilities become the new denominators.',
   ];
+  const caption = bridge === 1
+    ? 'After every gradient step, exact projection would solve a new constrained optimization over all of the LLM’s weights.'
+    : bridge === 2
+      ? 'With a fixed positive reward, the saved reply earns more credit as its ratio rises.'
+      : captions[stage];
   return <figure className="projection-example reply-trace">
-    <svg viewBox="0 0 390 235" role="img" aria-label={captions[stage]}>
+    <svg viewBox="0 0 390 235" role="img" aria-label="Sampling and current probabilities for one illustrative reply">
       <text x="20" y="25" fontSize="18">One reply · illustrative probabilities</text>
-      {[[70,'At sampling',sampling,'#77998b'],[132,'Current model',probability,'#a55e3a']].map(([y,label,p,color]) =>
+      {[[70,'At sampling',sampledProbability,'#77998b'],[132,'Current model',probability,'#a55e3a']].map(([y,label,p,color]) =>
         <g key={label}><text x="20" y={y-7}>{label}</text>
           <rect x="20" y={y} width="303" height="12" rx="4" fill="#e8eeeb"/>
           <rect className="reply-probability" x="20" y={y} width={303*p} height="12" rx="4" fill={color}/>
-          <text x="335" y={y+12}>{Math.round(100*p)}%</text>
+          <text x="335" y={y+12}>{format(100*p)}%</text>
         </g>)}
-      {stage>=1 && <text key={stage} className="reply-readout" x="20" y="194" fontSize="21">
-        ρ = {probability.toFixed(2)} / {sampling.toFixed(2)} = {Number((probability/sampling).toFixed(1))}
+      {bridge === 3 && <g className="ppo-bar-threshold" transform={`translate(${20 + 303*.432} 0)`}>
+        <path className="ppo-threshold" d="M0 123v27" />
+        <text x="0" y="168" textAnchor="middle" fontSize="12">1 + ε = 1.2 at 43.2%</text>
+      </g>}
+      {stage>=1 && <text key={bridge === 2 ? trial : stage} className="reply-readout" x="20" y="194" fontSize="21">
+        ρ = {bridge ? format(probability) : probability.toFixed(2)} / {sampledProbability.toFixed(2)} = {Number((probability/sampledProbability).toFixed(1))}
       </text>}
       {stage===2 && <text x="20" y="224" fontSize="17">Weighted reward = 1 × 5 = 5</text>}
     </svg>
-    <figcaption key={stage}>{captions[stage]}</figcaption>
+    {bridge === 3 ? <PositiveClipCurve/> : <figcaption key={`${bridge}-${stage}`}>{caption}</figcaption>}
   </figure>;
+}
+
+function PositiveClipCurve() {
+  return <div className="ppo-clip-curve">
+    <p>Objective contribution for <MathStep tex={String.raw`\hat A_i=+1`}/></p>
+    <svg viewBox="0 0 390 114" role="img" aria-label="With advantage plus one the clipped objective contribution rises to 1.2, then stays there even as the actual ratio rises to 2">
+      <path d="M25 79H334M25 79V8" fill="none" stroke="#8ba099" />
+      <path className="ppo-threshold" d="M107 79V8" strokeDasharray="4 4" />
+      <path d="M55 59 107 50 315 14" fill="none" stroke="#a55e3a" strokeWidth="2" strokeDasharray="5 5" />
+      <path className="projection-line" pathLength="1" d="M55 59 107 50H315" fill="none" stroke="#365f4d" strokeWidth="3" />
+      <circle cx="107" cy="50" r="4" fill="#365f4d" />
+      <text x="116" y="72">1 + ε = 1.2</text>
+      <text x="310" y="42" textAnchor="end" fill="#365f4d">1.2 credit</text>
+      <text x="55" y="101" textAnchor="middle">1</text>
+      <text x="315" y="101" textAnchor="middle">2</text>
+      <text x="345" y="101">ρ</text>
+    </svg>
+    <p className="ppo-negative-clip">
+      For a negative advantage, the contribution flattens below <MathStep tex={String.raw`\rho_i=0.8`}/>.
+    </p>
+  </div>;
 }
 
 const clippedSteps = [
@@ -469,7 +540,7 @@ function ClippingTrace({named}) {
 }
 
 export function ReuseAlgorithm({stage}) {
-  if (stage === 6) return <section className="deep-network-slide projection-slide update-objective">
+  if (stage === 9) return <section className="deep-network-slide projection-slide update-objective">
     <h2>What keeps the writer close to SFT?</h2>
     <div className="update-build">
       <p>The projection example gave the writer a hard drift budget. InstructGPT’s PPO training instead charges for drift in the reward.</p>
@@ -477,18 +548,50 @@ export function ReuseAlgorithm({stage}) {
       <p>J is the judge’s mean score. D is the mean KL divergence from the current writer to the frozen SFT writer. The weight β sets the price of drift. The sampling snapshot, by contrast, refreshes with each new batch.</p>
     </div>
   </section>;
-  if (stage === 7 || stage === 8) return <TokenBridge returns={stage === 8}/>;
-  const clipped = stage >= 9;
+  if (stage === 10 || stage === 11) return <TokenBridge returns={stage === 11}/>;
+  const clipped = stage >= 12;
+  const bridge = stage >= 6 && stage <= 8 ? stage - 5 : 0;
+  const showPpo = bridge === 3;
   const rows = clipped ? clippedSteps : reuseSteps.slice(0,stage+1);
-  return <section className="deep-network-slide projection-slide">
-    <h2>{clipped ? 'The clipped token update' : 'A projected update using whole replies'}</h2>
+  const title = [
+    clipped ? 'The clipped token update' : 'A projected update using whole replies',
+    <>What does <MathStep tex={String.raw`\Pi_C`}/> do?</>,
+    'What if we skip projection?',
+    'Proximal Policy Optimization (PPO)',
+  ][bridge];
+  return <section className="deep-network-slide projection-slide" data-ppo-bridge={bridge || undefined}>
+    <h2 key={bridge}>{title}</h2>
     <div className="projection-columns"><div className="projection-math">
       <div className="projection-objective"><MathStep tex={clipped
         ? String.raw`L_{\rm clip}(\theta)=\widehat{\mathbb E}_t[\min(\rho_t\hat A_t,c_t\hat A_t)]`
+        : showPpo ? String.raw`\max_\theta\;L_{\rm clip}(\theta),\qquad \theta\gets\theta_k`
+        : bridge === 2 ? String.raw`\max_\theta\;\widehat J(\theta),\qquad \theta\gets\theta_k`
         : String.raw`\max_{\theta\in C}\widehat J(\theta),\qquad \theta\gets\theta_k`}/></div>
-      <ol>{rows.map(([label,tex],i)=>
-        <li key={i} className={clipped && (i===2 || i===3) ? 'clip-highlight' : undefined}
-          aria-current={!clipped && i===stage?'step':undefined}><span>{label}</span><MathStep tex={tex}/></li>)}</ol>
-    </div>{clipped ? <ClippingTrace named={stage===10}/> : <ReplyTrace stage={stage}/>}</div>
+      <ol>{rows.map(([label,tex],i) => {
+        const batchObjective = showPpo && i === 2;
+        const update = bridge >= 2 && i === 3;
+        const focused = i === (showPpo ? 2 : bridge ? 3 : stage);
+        return <li key={i} className={(clipped && (i === 2 || i === 3)) || (showPpo && i === 3) ? 'clip-highlight' : undefined}
+          aria-current={!clipped && focused ? 'step' : undefined}>
+          <span>{batchObjective ? 'Clip each saved reply’s objective contribution.' : update ? 'Take a gradient step uphill.' : label}</span>
+          {batchObjective ? <span className="ppo-bridge-math">
+            <span className="ppo-advantage-definition">
+              Estimated advantage <MathStep tex={String.raw`\hat A_i=r(x_i,y_i)-\widehat R_{\rm old}(x_i)`}/>
+              <small><MathStep tex={String.raw`\widehat R_{\rm old}(x_i)`}/> is the critic’s predicted average reward under <MathStep tex={String.raw`\theta_k`}/>.</small>
+            </span>
+            <MathStep tex={String.raw`c_i=\operatorname{clip}(\rho_i,\underbrace{1-\epsilon,\,1+\epsilon}_{[0.8,\,1.2]\text{ when }\epsilon=0.2})`}/>
+            <MathStep tex={String.raw`L_{\rm clip}(\theta)=\frac1N\sum_i\min(\rho_i\hat A_i,\;c_i\hat A_i)`}/>
+          </span> : bridge && i === 3 ? <span className="ppo-update-crossfade">
+            <span aria-hidden={update}><MathStep tex={tex}/></span>
+            <span aria-hidden={!update}><MathStep tex={showPpo ? String.raw`\theta\gets\theta+\eta\nabla L_{\rm clip}(\theta)` : String.raw`\theta\gets\theta+\eta\nabla\widehat J(\theta)`}/></span>
+          </span> : <MathStep tex={showPpo && i === 4 ? String.raw`q_i,\ \hat A_i\quad\text{stay fixed}` : tex}/>}
+          {bridge === 1 && i === 3 && <div className="ppo-projection-region">
+            <div>Closest feasible weights</div>
+            <MathStep tex={String.raw`\Pi_C(v)\in\arg\min_{u\in C}\|u-v\|_2^2`}/>
+            <div><MathStep tex={String.raw`C=\{u:D(u)\le\delta\}`}/> · KL drift from frozen SFT</div>
+          </div>}
+        </li>;
+      })}</ol>
+    </div>{clipped ? <ClippingTrace named={stage===13}/> : <ReplyTrace stage={Math.min(5,stage)} bridge={bridge}/>}</div>
   </section>;
 }

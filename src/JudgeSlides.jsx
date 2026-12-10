@@ -1,9 +1,9 @@
 import React from 'react';
-import katex from 'katex';
+import ScoreLesson, { comparison } from './ScoreLesson.jsx';
 import 'katex/dist/katex.min.css';
 import './judge.css';
+import { FamilyTableau } from './StoryTime.jsx';
 
-const loss = katex.renderToString(String.raw`\min_\theta\;\mathbb E_{(x,y_w,y_l)\sim D}\!\left[-\log\sigma\!\left(r_\theta(x,y_w)-r_\theta(x,y_l)\right)\right]`);
 const scores = { good: 0.82, weak: 0.31 };
 
 function Judge({ active = false }) {
@@ -36,7 +36,19 @@ function Answer({ label, text, score, preferred, status, visible }) {
   </article>;
 }
 
-export default function JudgeSlides({ slide, stage = 0 }) {
+export default function JudgeSlides({ slide, stage = 0, comparisonRects }) {
+  const film = React.useRef(null);
+  React.useLayoutEffect(() => {
+    if (slide !== 23) return;
+    comparisonRects.current = null;
+    if (stage !== 7) return;
+    const figures = [...film.current.querySelectorAll('figure')];
+    const measure = () => { comparisonRects.current = figures.map(el => el.getBoundingClientRect()); };
+    measure();
+    const observer = new ResizeObserver(measure);
+    figures.forEach(el => observer.observe(el));
+    return () => observer.disconnect();
+  }, [slide, stage, comparisonRects]);
   const answers = [
     ['A', 'A CPU cache keeps frequently used data close to the processor. If a program reuses that data, it waits less for memory.', scores.good],
     ['B', 'A cache is like keeping your most-used tools on your desk. Reusing them avoids a trip to the storeroom.', scores.weak],
@@ -51,34 +63,24 @@ export default function JudgeSlides({ slide, stage = 0 }) {
     {stage === 1 && <p className="judge-caption">A new reply arrives. How could we score it before anyone gives it a heart?</p>}
     {stage >= 2 && <div className="judge-verdict"><Judge active/><span>Teach a reward model to predict which reply people would choose.</span></div>}
   </section>;
-  if (slide === 23) return <section className="deep-network-slide judge-slide">
-    <h2>The same judge gives each reply a score</h2>
-    <div className="judge-prompt">Why does a CPU cache help?</div>
-    <div className="judge-model-flow" data-stage={stage}>
-      <div className="judge-candidates"><Answer label="A" status="preferred answer" text={answers[0][1]} score={stage >= 1 ? answers[0][2] : undefined} preferred visible/><Answer label="B" status="other answer" text={answers[1][1]} score={stage >= 2 ? answers[1][2] : undefined} visible/></div>
-      <div className="judge-box"><RewardNetwork/><strong>Reward model</strong><small>same parameters θ</small></div>
-      <div className="judge-scores" aria-label="Illustrative model scores"><b key={stage >= 1 ? "scored-a" : "waiting-a"}>{stage >= 1 ? '0.82' : '?'}</b><span>versus</span><b key={stage >= 2 ? "scored-b" : "waiting-b"}>{stage >= 2 ? '0.31' : '?'}</b></div>
-    </div>
-    {stage >= 2 && <p className="judge-caption">Suppose the reader chose A. These example scores rank A above B by 0.51.</p>}
-  </section>;
-  const probability = katex.renderToString(String.raw`P_\theta(A\succ B\mid x)=\sigma(0.82-0.31)=\frac{1}{1+e^{-0.51}}\approx 0.625`);
-  return <section className="deep-network-slide judge-slide reward-lesson">
-    <h2>How does the reward network learn?</h2>
-    <div className="reward-path">
-      <div><small>Two separate inputs</small><span>Prompt + reply A</span><span>Prompt + reply B</span></div>
-      <i aria-hidden="true">→</i>
-      <div><RewardNetwork/><b>Shared weights θ</b></div>
-      <i aria-hidden="true">→</i>
-      <div><small>Reward scores</small><span>A · {scores.good}</span><span>B · {scores.weak}</span></div>
-    </div>
-    {stage >= 1 && <div className="reward-build">
-      <p>The sigmoid turns the score gap into a predicted chance of preferring A.</p>
-      <div className="judge-equation" dangerouslySetInnerHTML={{__html: probability}}/>
-    </div>}
-    {stage >= 2 && <div className="reward-build reward-training">
-      <p>For each comparison in <i>D</i>, put the human’s choice first (<i>y</i><sub>w</sub>) and the other reply second (<i>y</i><sub>l</sub>).</p>
-      <div className="judge-equation" dangerouslySetInnerHTML={{__html: loss}}/>
-      <p>Backpropagate this loss to update the shared weights θ.</p>
-    </div>}
-  </section>;
+  if (slide === 23) {
+    return <section ref={film} className="deep-network-slide rajini-film" data-stage={stage}>
+      <figure className="film-scenario">
+        <figcaption key={stage >= 3 ? 'question' : 'scene'}>{stage >= 5 ? 'Prompt' : stage >= 3 ? 'Which ending would Rajini prefer?' : 'Scenario'}</figcaption>
+        {stage >= 5 ? <p className="film-transcript">{comparison.prompt}</p> : <FamilyTableau stage={0}/>}
+      </figure>
+      {stage >= 1 && <div className="film-choices">
+        <figure className="film-choice">
+          <figcaption>{stage >= 6 ? 'Response A' : 'Response 1'}</figcaption>
+          {stage >= 6 ? <p className="film-transcript">{comparison.a}</p> : <FamilyTableau stage={0} dancing/>}
+          {stage >= 4 && <span className="rajini-vote" role="img" aria-label={stage >= 6 ? "Preferred response" : "Rajini prefers the ending where his family dances"}>{stage < 6 && <img src="rajini-face.png" alt=""/>}<b>♥</b></span>}
+        </figure>
+        {stage >= 2 && <figure className="film-choice">
+          <figcaption>{stage >= 7 ? 'Response B' : 'Response 2'}</figcaption>
+          {stage >= 7 ? <p className="film-transcript">{comparison.b}</p> : <FamilyTableau stage={1}/>}
+        </figure>}
+      </div>}
+    </section>;
+  }
+  return <ScoreLesson stage={stage} comparisonRects={comparisonRects}/>;
 }

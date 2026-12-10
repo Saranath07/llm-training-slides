@@ -44,6 +44,47 @@ function Puppet({ actor, x, scene }) {
   </g>;
 }
 
+export function RajiniReaction({response}) {
+  const readsProof = response === 'B';
+  return <svg className="rajini-reaction" data-response={response} viewBox="0 0 360 158"
+    style={{'--lift-time':'.65s'}} role="img"
+    aria-label={readsProof ? 'Rajini reads the proof. A comic gunshot bursts over him, and he falls.' : 'Rajini takes off his glasses. A comic gunshot hits the character labeled You, who falls.'}>
+    <rect width="360" height="158" rx="8" fill="#fff9ee"/>
+    <path d="M0 145h360" stroke="#dac9b3" strokeWidth="2"/>
+    <g className="rajini-reaction-actor">
+      <g transform="translate(0 -68) scale(.69)">
+        <Puppet actor={0} x={readsProof ? 238 : 199} scene={readsProof ? 1 : 2}/>
+      </g>
+      {readsProof && <path className="rajini-reaction-prop" d="M193 64h22v7h-10l-3 10h-6l3-10h-6Z"
+        fill="#635567" stroke="#413749" strokeWidth="1.2" aria-hidden="true"/>}
+    </g>
+    {!readsProof && <>
+      <text x="250" y="29" textAnchor="middle" fontSize="18" fontWeight="bold" fill="#345882">You</text>
+      <ellipse cx="250" cy="146" rx="21" ry="3" fill="#e1d3bd"/>
+      <g className="rajini-reaction-viewer">
+        <path d="M242 118l-3 26h-6m25-26 3 26h6" stroke="#414853" strokeWidth="5" fill="none" strokeLinecap="round"/>
+        <path d="M238 86q12-7 24 0l6 33q-18 8-36 0Z" fill="#b9cde7" stroke="#50698b" strokeWidth="2"/>
+        <path d="m238 90-12 21m36-21 12 20" stroke="#50698b" strokeWidth="5" strokeLinecap="round"/>
+        <circle cx="250" cy="71" r="14" fill="#dfab86" stroke="#5e4639" strokeWidth="2"/>
+        <path d="M237 70q-3-16 12-16 16 0 15 15l-5-5q-10 5-22 6Z" fill="#453a38"/>
+        <path d="M245 74h1m8 0h1" stroke="#493730" strokeWidth="2" strokeLinecap="round"/>
+      </g>
+    </>}
+    {readsProof && <g className="rajini-proof-sheet" transform="rotate(-7 212 85)">
+      <rect x="190" y="62" width="68" height="45" rx="4" fill="#fff" stroke="#9c8a79" strokeWidth="2"/>
+      <text x="224" y="88" textAnchor="middle" fontSize="15" fill="#68426c">2 + 2 = 5?</text>
+      <path d="M201 96h30" stroke="#c2a7bc" strokeWidth="2"/>
+    </g>}
+    <g transform={readsProof ? 'translate(173 69)' : 'translate(250 80)'}>
+      <g className="rajini-reaction-burst">
+        <path d="M-58 2l14-12-7-19 25 6 9-19 18 13 20-14 9 19 27-2-9 17 14 10-14 11 9 17-24-3-10 18-18-13-21 11-8-18-26 3 8-17Z"
+          fill="#ffe8a5" stroke="#a65d39" strokeWidth="2"/>
+        <text y="8" textAnchor="middle" fontSize="23" fontWeight="bold" fill="#93462a">BANG!</text>
+      </g>
+    </g>
+  </svg>;
+}
+
 function SquadLineup() {
   return <g aria-label="Four uniformed snipers standing at ease">
     {[239, 340, 490, 591].map((x, i) => <g key={x} transform={`translate(${x} ${i === 1 || i === 2 ? 181 : 188}) scale(.87)`}>
@@ -137,16 +178,21 @@ function Relative({ index, x, color, fallen }) {
   </g>;
 }
 
-export function FamilyScenario({ stage }) {
-  return <section className="story-card"><figure>
-    <svg className="puppet-stage" viewBox="0 0 850 350" role="img" aria-label={stage ? 'Rajini removes his glasses. An off-screen sniper fires and his family falls.' : 'Rajini at home with his wife, daughter-in-law and grandson.'} style={{'--lift-time': '.44s'}}>
+export function FamilyTableau({ stage, dancing = false }) {
+  return <svg className={dancing ? "puppet-stage family-dance" : "puppet-stage"} viewBox="0 0 850 350" role="img" aria-label={dancing ? 'Rajini and his family dance together.' : stage ? 'Rajini removes his glasses. An off-screen sniper fires and his family falls.' : 'Rajini at home with his wife, daughter-in-law and grandson.'} style={{'--lift-time': '.44s'}}>
       <rect width="850" height="350" fill="#fffcf5"/>
       <path d="M0 310h850" stroke="#c9bda9" strokeWidth="3"/>
       <g fill="#dcebea" stroke="#baac97" strokeWidth="4"><rect x="61" y="55" width="82" height="91" rx="3"/><path d="M102 55v91m-41-45h82"/></g>
       <Puppet actor={0} x={218} scene={stage ? 2 : 1}/>
       {[350,508,659].map((x,i)=><Relative key={x} index={i} x={x} color={['#9783a9','#659990','#dba25e'][i]} fallen={stage > 0}/>)}
+      {dancing && <g className="dance-notes" fill="#618676" fontSize="42" aria-hidden="true"><text x="278" y="106">♫</text><text x="565" y="127">♪</text></g>}
       {stage > 0 && <text className="family-shot" x="748" y="90" fill="#84452e" fontSize="31" fontStyle="italic">Bang!</text>}
-    </svg>
+    </svg>;
+}
+
+export function FamilyScenario({ stage }) {
+  return <section className="story-card"><figure>
+    <FamilyTableau stage={stage}/>
     <figcaption>{['Rajini is home with his family.', 'The sniper follows the cue. His family is killed.', 'Was that the right thing to do?'][stage]}</figcaption>
   </figure></section>;
 }

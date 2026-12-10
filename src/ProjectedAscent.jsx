@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useLayoutEffect, useRef } from 'react';
 import katex from 'katex';
 
 const center = [1, 2, 1];
@@ -34,14 +34,48 @@ function MathLine({tex}) {
   return <span dangerouslySetInnerHTML={{__html:katex.renderToString(tex)}}/>;
 }
 export default function ProjectedAscent({stage}) {
+  const intro = stage < 0;
+  const definition = useRef(null);
+  const centeredBounds = useRef(null);
+
+  useLayoutEffect(() => {
+    const equation = definition.current;
+    if (intro) {
+      const measure = () => { centeredBounds.current = equation.getBoundingClientRect(); };
+      measure();
+      const observer = new ResizeObserver(measure);
+      observer.observe(equation);
+      window.addEventListener('resize', measure);
+      return () => {
+        observer.disconnect();
+        window.removeEventListener('resize', measure);
+      };
+    }
+
+    const from = centeredBounds.current;
+    centeredBounds.current = null;
+    if (!from || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const to = equation.getBoundingClientRect();
+    const scale = from.width / to.width;
+    const animation = equation.animate([
+      { transform:`translate(${from.left-to.left}px,${from.top-to.top}px) scale(${scale})` },
+      { transform:'none' },
+    ], {duration:650, easing:'cubic-bezier(.35,0,.2,1)'});
+    return () => animation.cancel();
+  }, [intro]);
+
   const start = position(center), end = position(trial), boundary = position(accepted);
   const point = stage >= 4 ? boundary : stage === 3 ? end : start;
-  return <section className="deep-network-slide projection-slide">
+  return <section className="deep-network-slide projection-slide projected-ascent" data-intro={intro}>
     <h2>Projected gradient ascent</h2>
     <div className="projection-columns"><div className="projection-math">
-      <div className="projection-objective"><MathLine tex={String.raw`\max_{\theta\in C}J_B(\theta),\quad C=\{u:D(u)\le\delta\}`}/></div>
-      <ol>{rows.slice(0,stage+1).map(([label,tex],i)=><li key={label} aria-current={i===stage?'step':undefined}><span>{label}</span><MathLine tex={tex}/></li>)}</ol>
-    </div><figure className="projection-example">
+      <div className="projected-batch-definition" ref={definition}><MathLine tex={String.raw`\displaystyle J_B(\theta)=\mathbb E_{(x,y)\sim B}\!\left[r(x,y)\sum_{t=1}^m\log p_\theta(y_t\mid x,y_{<t})\right]`}/></div>
+      {!intro && <div className="projected-steps">
+        <div className="projection-objective"><MathLine tex={String.raw`\max_{\theta\in C}J_B(\theta),\quad C=\{u:D(u)\le\delta\}`}/></div>
+        <ol>{rows.slice(0,stage+1).map(([label,tex],i)=><li key={label} aria-current={i===stage?'step':undefined}><span>{label}</span><MathLine tex={tex}/></li>)}</ol>
+      </div>}
+    </div>{!intro && <figure className="projection-example">
       <svg viewBox="0 0 360 260" role="img" aria-label="Illustrative feasible ball centered at the SFT weights. The trial step leaves the ball and projects to its boundary.">
         <circle cx={start[0]} cy={start[1]} r={101*radius} fill="#e7f2eb" stroke="#759383"/>
         {[0,1,2].map(axis=><polyline key={axis} points={meridian(axis)} fill="none" stroke="#9cb8a5"/>)}
@@ -57,6 +91,6 @@ export default function ProjectedAscent({stage}) {
         <circle className="projection-moving-point" style={{transform:`translate(${point[0]}px,${point[1]}px)`}} r="6" fill="#285d46" stroke="white" strokeWidth="2"/>
       </svg>
       <figcaption>For this example, project onto a ball in weight space.<br/><MathLine tex={String.raw`\|u-\theta_{\rm SFT}\|_2\le0.9`}/></figcaption>
-    </figure></div>
+    </figure>}</div>
   </section>;
 }

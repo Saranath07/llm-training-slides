@@ -47,8 +47,8 @@ function Tower({ withFace }) {
   </g>;
 }
 
-export default function AttentionBlocks({ withFace = true }) {
-  return <svg className="attention-blocks" viewBox="0 -4 374 366" role="img" aria-label="Decoder-only causal transformer stack with masked self-attention, residual connections, and an output projection.">
+export default function AttentionBlocks({ withFace = true, compact = false }) {
+  return <svg className="attention-blocks" viewBox={compact ? '105 -4 168 366' : '0 -4 374 366'} role="img" aria-label="Decoder-only causal transformer stack with masked self-attention, residual connections, and an output projection.">
     <defs><marker id="tower-tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0l8 4-8 4z" fill={ink}/></marker></defs>
     <Tower withFace={withFace}/>
   </svg>;

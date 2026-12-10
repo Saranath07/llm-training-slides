@@ -1,0 +1,138 @@
+.projection-slide.cricket-slide {
+  align-content: start;
+  gap: clamp(14px, 3svh, 34px);
+  padding-top: clamp(22px, 6.7svh, 74px);
+}
+
+.cricket-layout {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.65fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 64px);
+  width: min(100%, 1140px);
+  min-height: min(56svh, 440px);
+}
+
+.cricket-pose {
+  position: relative;
+  width: min(100%, 50svh, 340px);
+  margin: clamp(22px, 10svh, 100px) 0 0;
+  align-self: start;
+  justify-self: center;
+}
+
+.cricket-pose img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.cricket-reaction {
+  position: absolute;
+  top: 6%;
+  left: 69%;
+  padding: .4em .6em;
+  border: 1px solid #c5ccd6;
+  border-radius: .65em .65em .65em .12em;
+  background: #f3f6fc;
+  color: #223c64;
+  font-size: clamp(14px, 1.6vw, 22px);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.cricket-explanation {
+  display: grid;
+  align-content: start;
+  align-self: stretch;
+  gap: clamp(10px, 2.3svh, 23px);
+  padding-block: clamp(4px, 1.6svh, 18px);
+  font-size: clamp(17px, 2.15vw, 30px);
+}
+
+.cricket-explanation h3 {
+  margin: 0 0 .4em;
+  font-size: 1.13em;
+  font-weight: 400;
+}
+
+.cricket-stance {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .5em;
+}
+
+.cricket-stance small { color: #4b5964; font-size: .67em; }
+
+.cricket-probabilities {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .3em 1em;
+  color: #4b5964;
+  font-size: .87em;
+}
+
+.cricket-probabilities > :first-child { color: #234f86; }
+
+.cricket-probability-bar {
+  height: .38em;
+  margin-top: .4em;
+  border-radius: 99px;
+  background: linear-gradient(to right, #29579a 0 19.4%, #d9a94c 19.4% 20%, #e5e9ec 20%);
+}
+
+.cricket-likelihoods {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: .9em;
+  font-variant-numeric: tabular-nums;
+}
+
+.cricket-likelihoods :is(th, td) {
+  padding: .37em 0;
+  border-bottom: 1px solid #dce5df;
+}
+
+.cricket-likelihoods th { font-weight: 400; }
+.cricket-likelihoods thead { color: #465660; }
+.cricket-likelihoods :is(th, td):not(:first-child) { text-align: center; }
+
+.cricket-ratios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25em 1.1em;
+  color: #234f86;
+  font-size: .85em;
+}
+
+.cricket-average { margin: .6em 0 0; color: #294d3d; font-size: 1em; }
+
+@media (max-width: 680px) {
+  .projection-slide.cricket-slide { padding-top: 3svh; }
+
+  .cricket-layout {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    width: min(100%, 440px);
+  }
+
+  .cricket-pose { width: min(72%, 31svh, 215px); margin-top: 0; }
+  .cricket-explanation { min-width: 0; padding-block: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cricket-slide h2, .cricket-reveal { animation: cricket-reveal .4s ease-out both; }
+  .cricket-reaction { animation: cricket-reaction .64s .76s both; }
+
+  @keyframes cricket-reveal {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes cricket-reaction {
+    0%, 100% { opacity: 0; transform: scale(.92); }
+    14%, 82% { opacity: 1; transform: scale(1); }
+  }
+}
