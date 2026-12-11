@@ -494,49 +494,13 @@ function PositiveClipCurve() {
       <text x="345" y="101">ρ</text>
     </svg>
     <p className="ppo-negative-clip">
-      For a negative advantage, the contribution flattens below <MathStep tex={String.raw`\rho_i=0.8`}/>.
+      For a negative advantage, the contribution flattens below <MathStep tex={String.raw`\rho_i=0.8.`}/>
     </p>
+    <aside className="ppo-reward-baseline" aria-label="Old-model reward baseline">
+      <MathStep tex={String.raw`R_{\rm old}(x_i)=\sum_y p_{\theta_k}(y\mid x_i)\,r(x_i,y)`}/>
+      <p>Average over replies <MathStep tex="y"/> to the same prompt <MathStep tex="x_i"/>.</p>
+    </aside>
   </div>;
-}
-
-const clippedSteps = [
-  ['Save each sampled token and its estimated advantage.',
-    String.raw`s_t=(x,y_{<t}),\quad q_t=p_{\theta_k}(y_t\mid s_t),\quad \hat A_t=G_t-V_{\rm old}(s_t)`],
-  ['Compute the ratio at the saved prefix.',
-    String.raw`\rho_t=p_\theta(y_t\mid s_t)/q_t`],
-  ['Compute a clipped copy of the ratio.',
-    String.raw`c_t=\operatorname{clip}(\rho_t,1-\epsilon,1+\epsilon)`],
-  ['Take a gradient step on the clipped objective.',
-    String.raw`\theta\gets\theta+\eta\nabla_\theta L_{\rm clip}(\theta)`],
-  ['Reuse the batch and fit the critic to sampled returns.',
-    String.raw`q_t,\ \hat A_t\quad\text{stay fixed}`],
-  reuseSteps[5],
-];
-
-function TokenBridge({returns}) {
-  return <section className="deep-network-slide projection-slide update-objective">
-    <h2>{returns ? 'Was this token better than expected?' : 'From a whole reply to one decision'}</h2>
-    <div className="update-build">
-      <p>{returns ? 'In InstructGPT, the judge scores the finished reply. Each sampled token also carries a drift adjustment relative to the frozen SFT writer.' : 'At each position t, the prefix sₜ contains the prompt and all earlier tokens. A whole-reply weight multiplies one ratio per token. Even modest changes can compound across a long reply.'}</p>
-      <div className="projection-objective"><MathStep tex={returns
-        ? String.raw`G_t=r(x,y)-\beta\sum_{j=t}^{m}\log\frac{p_{\rm old}(y_j\mid s_j)}{p_{\rm SFT}(y_j\mid s_j)},\qquad \hat A_t=G_t-V_{\rm old}(s_t)`
-        : String.raw`\frac{p_\theta(y\mid x)}{p_{\rm old}(y\mid x)}=\prod_t\rho_t,\qquad \rho_t=\frac{p_\theta(y_t\mid s_t)}{p_{\rm old}(y_t\mid s_t)}`}/></div>
-      <p>{returns ? 'In this undiscounted example, Gₜ is the sampled return from this position. The critic predicts that return from the prefix. If it predicted 2 and the return was 7, the estimated advantage is +5.' : 'For PPO, keep each prefix from the sampling writer. At that prefix, compare the two writers on the token actually chosen. This gives a local surrogate for improving the policy.'}</p>
-    </div>
-  </section>;
-}
-
-function ClippingTrace({named}) {
-  return <figure className="projection-example clipping-trace">
-    <h3>One token, two possible advantages</h3>
-    <p>The updated writer makes this token 40% more likely at its saved prefix.</p>
-    <MathStep tex={String.raw`\rho_t=1.4,\quad\epsilon=0.2,\quad c_t=1.2`}/>
-    <p>With advantage +5, extra credit stops at 6.</p>
-    <MathStep tex={String.raw`\min(1.4\times5,\;1.2\times5)=6`}/>
-    <p>With advantage −5, increasing the probability still costs the full amount.</p>
-    <MathStep tex={String.raw`\min(1.4\times(-5),\;1.2\times(-5))=-7`}/>
-    {named && <aside className="method-reveal"><strong>Proximal Policy Optimisation (PPO-Clip)</strong><span>Clipping limits credit against the batch snapshot. The separate SFT penalty discourages cumulative drift. Neither sets a hard drift bound.</span></aside>}
-  </figure>;
 }
 
 export function ReuseAlgorithm({stage}) {
@@ -548,13 +512,11 @@ export function ReuseAlgorithm({stage}) {
       <p>J is the judge’s mean score. D is the mean KL divergence from the current writer to the frozen SFT writer. The weight β sets the price of drift. The sampling snapshot, by contrast, refreshes with each new batch.</p>
     </div>
   </section>;
-  if (stage === 10 || stage === 11) return <TokenBridge returns={stage === 11}/>;
-  const clipped = stage >= 12;
   const bridge = stage >= 6 && stage <= 8 ? stage - 5 : 0;
   const showPpo = bridge === 3;
-  const rows = clipped ? clippedSteps : reuseSteps.slice(0,stage+1);
+  const rows = reuseSteps.slice(0,stage+1);
   const title = [
-    clipped ? 'The clipped token update' : 'A projected update using whole replies',
+    'A projected update using whole replies',
     <>What does <MathStep tex={String.raw`\Pi_C`}/> do?</>,
     'What if we skip projection?',
     'Proximal Policy Optimization (PPO)',
@@ -562,24 +524,22 @@ export function ReuseAlgorithm({stage}) {
   return <section className="deep-network-slide projection-slide" data-ppo-bridge={bridge || undefined}>
     <h2 key={bridge}>{title}</h2>
     <div className="projection-columns"><div className="projection-math">
-      <div className="projection-objective"><MathStep tex={clipped
-        ? String.raw`L_{\rm clip}(\theta)=\widehat{\mathbb E}_t[\min(\rho_t\hat A_t,c_t\hat A_t)]`
-        : showPpo ? String.raw`\max_\theta\;L_{\rm clip}(\theta),\qquad \theta\gets\theta_k`
+      <div className="projection-objective"><MathStep tex={showPpo ? String.raw`\max_\theta\;L_{\rm clip}(\theta),\qquad \theta\gets\theta_k`
         : bridge === 2 ? String.raw`\max_\theta\;\widehat J(\theta),\qquad \theta\gets\theta_k`
         : String.raw`\max_{\theta\in C}\widehat J(\theta),\qquad \theta\gets\theta_k`}/></div>
       <ol>{rows.map(([label,tex],i) => {
         const batchObjective = showPpo && i === 2;
         const update = bridge >= 2 && i === 3;
         const focused = i === (showPpo ? 2 : bridge ? 3 : stage);
-        return <li key={i} className={(clipped && (i === 2 || i === 3)) || (showPpo && i === 3) ? 'clip-highlight' : undefined}
-          aria-current={!clipped && focused ? 'step' : undefined}>
+        return <li key={i} className={showPpo && i === 3 ? 'clip-highlight' : undefined}
+          aria-current={focused ? 'step' : undefined}>
           <span>{batchObjective ? 'Clip each saved reply’s objective contribution.' : update ? 'Take a gradient step uphill.' : label}</span>
           {batchObjective ? <span className="ppo-bridge-math">
             <span className="ppo-advantage-definition">
               Estimated advantage <MathStep tex={String.raw`\hat A_i=r(x_i,y_i)-\widehat R_{\rm old}(x_i)`}/>
               <small><MathStep tex={String.raw`\widehat R_{\rm old}(x_i)`}/> is the critic’s predicted average reward under <MathStep tex={String.raw`\theta_k`}/>.</small>
             </span>
-            <MathStep tex={String.raw`c_i=\operatorname{clip}(\rho_i,\underbrace{1-\epsilon,\,1+\epsilon}_{[0.8,\,1.2]\text{ when }\epsilon=0.2})`}/>
+            <MathStep tex={String.raw`c_i=\operatorname{clip}(\rho_i,\,1-\epsilon,\,1+\epsilon)`}/>
             <MathStep tex={String.raw`L_{\rm clip}(\theta)=\frac1N\sum_i\min(\rho_i\hat A_i,\;c_i\hat A_i)`}/>
           </span> : bridge && i === 3 ? <span className="ppo-update-crossfade">
             <span aria-hidden={update}><MathStep tex={tex}/></span>
@@ -592,6 +552,6 @@ export function ReuseAlgorithm({stage}) {
           </div>}
         </li>;
       })}</ol>
-    </div>{clipped ? <ClippingTrace named={stage===13}/> : <ReplyTrace stage={Math.min(5,stage)} bridge={bridge}/>}</div>
+    </div><ReplyTrace stage={Math.min(5,stage)} bridge={bridge}/></div>
   </section>;
 }

@@ -67,6 +67,10 @@ body {
   text-wrap: balance;
 }
 
+#questions-title {
+  font-size: clamp(56px, 9vw, 140px);
+}
+
 .talk-subtitle {
   margin: 12px 0 0;
   font-size: clamp(20px, 2.15vw, 32.2px);

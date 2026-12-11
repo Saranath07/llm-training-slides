@@ -145,6 +145,7 @@ function readSlide() {
     return steps.indexOf('#slide-26-drift-question');
   }
   if (window.location.hash === '#slide-31-new-writer') return steps.indexOf('#slide-31-row-weights');
+  if (/^#slide-32-(prefixes|return|clipped|name)$/.test(window.location.hash)) return steps.indexOf('#slide-33');
   if (window.location.hash === '#slide-26-compare') return steps.indexOf('#slide-26-kl');
   if (/^#slide-(28|29)(-reveal|-finish)?$/.test(window.location.hash)) return steps.indexOf('#slide-30');
   const aliases = { '#slide-7': '#slide-8', '#slide-26-regularized': '#slide-26-constraint', '#slide-27': '#slide-26-constraint', '#slide-27-reveal': '#slide-26-constraint', '#slide-27-finish': '#slide-26-constraint', '#slide-10-a': '#slide-10', '#slide-13-target': '#slide-13', '#slide-13-input': '#slide-13' };

@@ -145,10 +145,8 @@ function ComicImpact({ x, delay }) {
   </g>;
 }
 
-export default function StoryTime({ scene }) {
-  if (scene < 0) return <section className="story-card"><h1>Story time</h1></section>;
-  return <section className="story-card"><figure>
-    <svg className="puppet-stage" key={scene} viewBox="0 0 850 340" style={{ "--fall-time": fallTime + "s", "--lift-time": liftTime + "s" }} role="img" aria-label={captions[scene]}>
+function StoryTableau({ scene, caption }) {
+  return <svg className="puppet-stage" key={scene} viewBox="0 0 850 340" style={{ "--fall-time": fallTime + "s", "--lift-time": liftTime + "s" }} role="img" aria-label={caption}>
       <rect width="850" height="340" fill="#fffcf5"/><path d="M25 310q410-6 800 0" fill="none" stroke="#ccbdab" strokeWidth="2"/>
       <Building/>
       {scene === 0 && <SquadLineup/>}
@@ -158,7 +156,14 @@ export default function StoryTime({ scene }) {
         <Puppet actor={0} x={scene === 0 ? 425 : 320} scene={scene}/>
       </g>
       {scene === 2 && impacts.map(impact => <ComicImpact key={impact.x} {...impact}/>)}
-    </svg><figcaption>{captions[scene]}</figcaption>
+  </svg>;
+}
+
+export default function StoryTime({ scene }) {
+  if (scene < 0) return <section className="story-card"><h1>Story time</h1></section>;
+  return <section className="story-card"><figure>
+    <StoryTableau scene={scene} caption={captions[scene]}/>
+    <figcaption>{captions[scene]}</figcaption>
   </figure></section>;
 }
 
@@ -195,4 +200,46 @@ export function FamilyScenario({ stage }) {
     <FamilyTableau stage={stage}/>
     <figcaption>{['Rajini is home with his family.', 'The sniper follows the cue. His family is killed.', 'Was that the right thing to do?'][stage]}</figcaption>
   </figure></section>;
+}
+
+function PracticeTableau() {
+  return <svg className="puppet-stage" viewBox="0 0 850 340" role="img" aria-label="Rajini’s squad practices with cartoon targets">
+      <rect width="850" height="340" fill="#fffcf5"/>
+      <path d="M25 310q410-6 800 0" fill="none" stroke="#ccbdab" strokeWidth="2"/>
+      <g transform="translate(-155 65) scale(.95)"><SquadLineup/></g>
+      {[615, 733].map((x, index) => <g key={x} transform={`translate(${x} 182)`}>
+        <path d="M0 43v59m-22 18L0 97l22 23" stroke="#7c6855" strokeWidth="6" fill="none" strokeLinecap="round"/>
+        <g className="recap-target" style={{'--recap-hit': `${.5 + index * .43}s`}}>
+          <circle r="46" fill="#f7ebd8" stroke="#8b6240" strokeWidth="3"/>
+          <circle r="32" fill="none" stroke="#b87757" strokeWidth="8"/>
+          <circle r="12" fill="#b87757"/>
+          <path className="recap-target-flash" d="M0-28 6-12 22-20 15-5 30 0 15 6 22 21 6 14 0 30-7 14-23 21-15 6-30 0-15-6-23-21-7-13Z" fill="#ffe692" stroke="#ad6549" strokeWidth="2"/>
+        </g>
+      </g>)}
+  </svg>;
+}
+
+const cueRecap = 'They learn the cue. When Rajini removes his glasses, the villains go down.';
+const recapScenes = [
+  { visual: <PracticeTableau/>, caption: 'Rajini’s snipers learn to shoot.' },
+  { visual: <StoryTableau scene={2} caption={cueRecap}/>, caption: cueRecap },
+  { visual: <FamilyTableau stage={1}/>, caption: 'The snipers follow the same cue and shoot Rajini’s family.' },
+];
+
+export function StoryConclusion({ stage }) {
+  return <section className="story-card story-recap" data-recap-start={stage === 0}>
+    {recapScenes.slice(0, stage + 1).map(({ visual, caption }, index) => (
+      <figure key={caption} className="recap-beat" data-complete={index < stage}
+        aria-hidden={index < stage || undefined} style={{ '--recap-slot': index }}>
+        {visual}
+        <figcaption>{caption}</figcaption>
+        {index === 2 && <blockquote className="story-feedback">
+          “You hurt my family. You have to understand what’s happening before you act.” <cite>Rajini</cite>
+        </blockquote>}
+      </figure>
+    ))}
+    {stage === recapScenes.length && <div className="story-takeaway">
+      <h1>We learned how to teach snipers to be <em>“Rajni-friendly”</em>.</h1>
+    </div>}
+  </section>;
 }

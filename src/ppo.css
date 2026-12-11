@@ -120,6 +120,12 @@
 .ppo-clip-curve p { margin:0 0 .25em 5%; font-size:clamp(14px,1.55vw,23px); }
 .ppo-clip-curve .ppo-negative-clip { color:#405750; font-size:clamp(13px,1.2vw,19px); }
 .ppo-clip-curve svg { max-height:18svh; }
+.ppo-reward-baseline {
+  margin:.65em 0 0 5%;
+  color:#274e3d;
+  font-size:clamp(15px,1.6vw,25px);
+}
+.ppo-reward-baseline p { margin:.28em 0 0; font-size:.8em; }
 @media (prefers-reduced-motion:no-preference) {
   [data-ppo-bridge] h2,.ppo-clip-curve,.ppo-projection-region { animation:tea-arrive .4s both; }
   [data-ppo-bridge] .projection-math li { transition-property:font-size,background-color,color,opacity,transform; }
@@ -127,17 +133,10 @@
   .ppo-update-crossfade > span { transition:opacity .4s ease; }
   @keyframes ppo-threshold-in { from { opacity:0; } to { opacity:1; } }
 }
-.clipping-trace { padding:1em 0; font-size:clamp(16px,1.6vw,24px); }
-.clipping-trace h3,.clipping-trace p { margin:0 0 .7em; }
-.clipping-trace p { font-size:.9em; }
-.clipping-trace > span { display:block; margin-bottom:1.3em; }
 .method-reveal { border-block:1px solid #78998a; padding:.7em; color:#274e3d; }
 .method-reveal strong,.method-reveal span { display:block; }
 .method-reveal span { margin-top:.3em; font-size:.8em; }
 @media(prefers-reduced-motion:no-preference) { .method-reveal { animation:tea-arrive .45s both; } }
-.closing-summary ul { max-width:58ch; margin:1.25em auto 0; padding:0; list-style:none; text-align:left; font-size:clamp(17px,2vw,30px); line-height:1.4; }
-.closing-summary li + li { margin-top:.65em; }
-.clipping-trace .method-reveal { font-size:1.1em; }
 .update-objective .update-build:has(.projection-objective):not(:has(figure)) { margin-block:1vh; }
 
 .centered-objective { position:relative; }
